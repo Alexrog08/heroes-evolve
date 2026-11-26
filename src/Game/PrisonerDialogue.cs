@@ -387,7 +387,7 @@ namespace HeroesEvolve
 
             // And the man he robbed swears vengeance on him for it, as he
             // would on anybody. From here his house is owed one robbery.
-            bool sworn = VengeanceOaths.Swear(hero, Hero.MainHero);
+            bool sworn = VengeanceOaths.Swear(hero, Hero.MainHero, -cost);
 
             Hero.MainHero.AddSkillXp(DefaultSkills.Roguery, PlunderService.RogueryXpFor(value));
 

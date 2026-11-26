@@ -47,16 +47,113 @@ namespace HeroesEvolve
             bool mine = robber.Clan != null && robber.Clan == Clan.PlayerClan;
             if (!mine && victim.Clan != null && victim.Clan == Clan.PlayerClan) return 0;
 
-            int cost = PlunderRules.AfterReprisal(RobberyCost.Standing, hadItComing);
-            if (cost == 0) return 0;
-
             // The player's house through the player's own door, whichever of
             // his people did it: it is the same number either way, and this is
             // the door that tells him.
+            Hero payer = mine ? Hero.MainHero : robber;
+            int asked;
+            int cost = StandingPrice(payer, victim, hadItComing, out asked);
+            RobberyTally.Charged(asked, cost);
+            if (cost != asked)
+            {
+                ModLog.Info("ROBBERY floor " + payer.Name + " with " + victim.Name
+                            + " standingBefore=" + payer.GetRelation(victim)
+                            + " asked=" + asked + " charged=" + cost
+                            + " floor=" + RobberyCost.Floor);
+            }
+            if (cost == 0) return 0;
+
             if (mine) ChangeRelationAction.ApplyPlayerRelation(victim, cost, true, true);
             else ChangeRelationAction.ApplyRelationChangeBetweenHeroes(robber, victim, cost, false);
 
             return cost;
+        }
+
+        /// <summary>
+        /// Gives two houses back what a robbery cost them, at the moment the
+        /// robbed house collects its oath (VengeanceOaths.Fulfil): the account
+        /// is settled and they are quits (RobberyCost.Settled). Returns what
+        /// was given back.
+        ///
+        /// charged is what the robbery cost, read off the oath's date
+        /// (RobberyCost.ReadStamp): nought for one the floor made free or one
+        /// that robbed the player's house, which cost nothing and give nothing
+        /// back. An oath sworn before the date carried it says -1, and is
+        /// settled at the price the rules ask, which is what every robbery cost
+        /// then: swearer and against are the robbed man and his robber, so it
+        /// is halved if the robbed man had it coming. captor and prisoner are
+        /// the two collecting and paying now, of the same two houses, and the
+        /// standing between houses is one number whichever pair moves it.
+        ///
+        /// One rule for every house, the player's included, from either side.
+        /// When a house strips one of his people in revenge his standing with
+        /// it comes back, and that is no exception to being robbed never
+        /// moving it (Charge): the account was one his house opened, and this
+        /// closes it.
+        /// </summary>
+        public static int Settle(Hero captor, Hero prisoner, Hero swearer, Hero against, int charged)
+        {
+            if (captor == null || prisoner == null || swearer == null || against == null) return 0;
+
+            // An older oath has no figure. If the player's house swore it, the
+            // robbery was of his house, which has never been charged (Charge),
+            // so there is nothing to give back; any other was charged the
+            // rules' price.
+            int restored;
+            if (charged >= 0) restored = charged;
+            else if (captor.Clan != null && captor.Clan == Clan.PlayerClan) restored = 0;
+            else restored = RobberyCost.Settled(
+                PlunderRules.AfterReprisal(Settings.RobberyStanding(), HadItComing(against, swearer)));
+            int before = captor.GetRelation(prisoner);
+
+            // Logged at nought too: an oath that gives nothing back is the
+            // case the stamp exists for, and the line is how it shows.
+            if (restored > 0)
+            {
+                if (captor.Clan != null && captor.Clan == Clan.PlayerClan)
+                    ChangeRelationAction.ApplyPlayerRelation(prisoner, restored, true, true);
+                else if (prisoner.Clan != null && prisoner.Clan == Clan.PlayerClan)
+                    ChangeRelationAction.ApplyPlayerRelation(captor, restored, true, true);
+                else
+                    ChangeRelationAction.ApplyRelationChangeBetweenHeroes(captor, prisoner, restored, false);
+            }
+
+            RobberyTally.Settle(restored);
+            ModLog.Info("ROBBERY settled " + captor.Clan + " with " + prisoner.Clan
+                        + " oath=" + swearer.Name + ">" + against.Name
+                        + " restored=" + restored + (charged >= 0 ? " (stamped)" : " (older oath, rules' price)")
+                        + " standing " + before + "->" + captor.GetRelation(prisoner));
+            return restored;
+        }
+
+        /// <summary>
+        /// Whether robbing this man is cheaper for what he is: a prisoner
+        /// without honour, who is not the robber's friend. The same two tests,
+        /// in the same order, as the three ways the player can ask
+        /// (PrisonerDialogue.MannerFor).
+        /// </summary>
+        public static bool HadItComing(Hero robber, Hero victim)
+        {
+            if (robber == null || victim == null) return false;
+            if (!PlunderRules.IsReprisal(victim.GetTraitLevel(DefaultTraits.Honor))) return false;
+            return !victim.IsFriend(robber);
+        }
+
+        /// <summary>
+        /// What a robbery would cost payer's house with victim's in standing,
+        /// read out and not charged: the price from the options, halved for a
+        /// man who had it coming, and cut to the floor (RobberyCost.Floor).
+        /// asked is the price before the floor.
+        ///
+        /// Hero.GetRelation is the standing between the two houses' heads
+        /// (DiplomacyModel.GetEffectiveRelation), the same number the charge
+        /// moves and the game's executions read.
+        /// </summary>
+        public static int StandingPrice(Hero payer, Hero victim, bool hadItComing, out int asked)
+        {
+            asked = PlunderRules.AfterReprisal(Settings.RobberyStanding(), hadItComing);
+            if (payer == null || victim == null) return asked;
+            return RobberyCost.WithinFloor(payer.GetRelation(victim), asked);
         }
 
         /// <summary>

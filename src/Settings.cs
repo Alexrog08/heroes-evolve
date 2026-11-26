@@ -169,6 +169,20 @@ namespace HeroesEvolve
         }
 
         /// <summary>
+        /// The standing a robbery of character costs the robber's house with
+        /// the house he robbed, as a positive number: the player's and an AI
+        /// lord's alike, halved against a prisoner without honour, and never
+        /// taken past RobberyCost.Floor whatever it is set to. 0 to 30.
+        /// </summary>
+        public static int RobberyRelationLoss = -Core.RobberyCost.Standing;
+
+        /// <summary>That price as the signed change the game is handed.</summary>
+        public static int RobberyStanding()
+        {
+            return -RobberyRelationLoss;
+        }
+
+        /// <summary>
         /// The commission a caravan's leader keeps out of what it earns, and
         /// the only money he has to dress himself with.
         ///
@@ -420,6 +434,7 @@ namespace HeroesEvolve
                 OwnCultureArmorOnly = Flag(root, "OwnCultureArmorOnly", OwnCultureArmorOnly);
                 OwnCultureWeaponsOnly = Flag(root, "OwnCultureWeaponsOnly", OwnCultureWeaponsOnly);
                 RobberyRate = Number(root, "RobberyRate", RobberyRate, 0f, 2f);
+                RobberyRelationLoss = Whole(root, "RobberyRelationLoss", RobberyRelationLoss, 0, 30);
                 CaravanGearShare = Number(root, "CaravanGearShare", CaravanGearShare, 0f, 1f);
 
                 _excludedItems = List(root, "ExcludedItems");
@@ -458,6 +473,7 @@ namespace HeroesEvolve
                    + " ownCultureWeaponsOnly=" + OwnCultureWeaponsOnly
                    + " captureLoss=" + EnableCaptureLoss
                    + " robberyRate=" + RobberyRate
+                   + " robberyRelationLoss=" + RobberyRelationLoss
                    + " caravanGearShare=" + CaravanGearShare
                    + " excludedItems=" + _excludedItems.Length
                    // Last, and by name: see ModuleRules.Describe. The single

@@ -38,6 +38,106 @@ namespace HeroesEvolve.Core
         /// </summary>
         public const int Standing = -12;
 
+        /// <summary>
+        /// The lowest a robbery can bring two houses: it charges only the way
+        /// down to here, and nothing once they stand here or worse.
+        ///
+        /// Bannerlord v1.5.7 executes captives on standing alone: the player's
+        /// people below -50 and the player himself below a line his captor's
+        /// Mercy moves, -30 for the most merciful (GameExecutions). The price
+        /// was set when neither was there, and at twelve a robbery a war's
+        /// worth of them took whole kingdoms past both, so a player who robbed
+        /// watched his companions beheaded by houses he had only stripped. A
+        /// robbed house resents the robber; it does not want him dead for it.
+        /// Whatever takes two houses further than this is something else,
+        /// which the game prices on its own.
+        ///
+        /// A standing, not a share: two houses already this low stay where
+        /// they are, and what a robbery would have cost them is not banked
+        /// against a later rise.
+        /// </summary>
+        public const int Floor = -30;
+
+        /// <summary>
+        /// A price in standing once the floor has had its say, given how the
+        /// two houses stand before it is charged. Only ever cuts a price.
+        /// </summary>
+        public static int WithinFloor(int standingNow, int cost)
+        {
+            if (cost >= 0) return cost;
+            if (standingNow <= Floor) return 0;
+
+            int room = Floor - standingNow;
+            return cost > room ? cost : room;
+        }
+
+        /// <summary>
+        /// What two houses get back when the robbed one collects its oath, for
+        /// an oath that does not say what its robbery cost (ReadStamp): the
+        /// price the rules ask, which is what every robbery cost before the
+        /// floor. An oath that does say gives back exactly that.
+        ///
+        /// Either way a robbery answered leaves the two houses quits. Without
+        /// it standing only ever fell by robbery, a little with every offence
+        /// and never back, and over the years of a campaign that was a drift
+        /// down for the whole map that nothing in the game had caused. An oath
+        /// nobody collects keeps its price: that grievance is still open.
+        /// </summary>
+        public static int Settled(int askedPrice)
+        {
+            return askedPrice < 0 ? -askedPrice : 0;
+        }
+
+        /// <summary>Where in its second an oath's date carries its price.</summary>
+        public const int StampBase = 500;
+
+        /// <summary>The most a robbery can cost, the top of the options' range.</summary>
+        public const int MaxStamp = 30;
+
+        /// <summary>
+        /// The date an oath is entered under, in campaign milliseconds, so that
+        /// it carries what its robbery charged: the whole second, then
+        /// StampBase plus the price. Never after nowMs and never two seconds
+        /// before it.
+        ///
+        /// The oath is the game's own record and holds two men and a soldier,
+        /// with no room for a figure. Without one a robbery the floor made
+        /// free, or one the player's house was never charged for, was settled
+        /// at full price when avenged: eight robberies of a house, five of
+        /// them free at the floor, gave back ninety-six when collected, and
+        /// two houses that had robbed each other blind ended friends. Its date
+        /// is saved with it to the tick and is read by nothing finer than a
+        /// day, so its last digits are room nobody else uses.
+        /// </summary>
+        public static long Stamp(double nowMs, int charged)
+        {
+            if (charged < 0) charged = 0;
+            if (charged > MaxStamp) charged = MaxStamp;
+
+            long second = (long)System.Math.Floor(nowMs / 1000.0);
+            if (second * 1000 + StampBase + charged > nowMs) second--;
+            return second * 1000 + StampBase + charged;
+        }
+
+        /// <summary>
+        /// What an oath dated ms says its robbery charged, or false when the
+        /// date is not a stamp. Oaths sworn before there was one are dated by
+        /// the clock as it ran, which seldom lands on a whole millisecond and
+        /// almost never in the stamp's thirty-one.
+        /// </summary>
+        public static bool ReadStamp(double ms, out int charged)
+        {
+            charged = 0;
+            double whole = System.Math.Floor(ms);
+            if (whole != ms) return false;
+
+            long part = (long)whole % 1000;
+            if (part < StampBase || part > StampBase + MaxStamp) return false;
+
+            charged = (int)(part - StampBase);
+            return true;
+        }
+
         /// <summary>A robbery against an execution, for what it does to a name.</summary>
         public const int ExecutionDivisor = 2;
 

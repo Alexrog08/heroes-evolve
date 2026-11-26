@@ -237,23 +237,11 @@ namespace HeroesEvolve
                 return " motive=justice";
             }
 
-            int cost = RobberyReckoning.Charge(captor, prisoner, HadItComing(captor, prisoner));
-            sworn = VengeanceOaths.Swear(prisoner, captor);
+            int cost = RobberyReckoning.Charge(captor, prisoner, RobberyReckoning.HadItComing(captor, prisoner));
+            sworn = VengeanceOaths.Swear(prisoner, captor, -cost);
 
             RobberyTally.Offence();
             return " motive=character standing=" + cost + " oathSworn=" + sworn;
-        }
-
-        /// <summary>
-        /// Whether robbing this man is cheaper for what he is: a prisoner
-        /// without honour, who is not the robber's friend. The same two tests,
-        /// in the same order, as the three ways the player can ask
-        /// (PrisonerDialogue.MannerFor).
-        /// </summary>
-        private static bool HadItComing(Hero robber, Hero victim)
-        {
-            if (!PlunderRules.IsReprisal(victim.GetTraitLevel(DefaultTraits.Honor))) return false;
-            return !victim.IsFriend(robber);
         }
 
         /// <summary>

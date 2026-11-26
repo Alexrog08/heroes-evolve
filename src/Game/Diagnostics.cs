@@ -1129,11 +1129,14 @@ namespace HeroesEvolve
         /// The player line is the same reading for him alone, with the lords
         /// at war with him as captors and his own name beside it:
         /// swornAgainst is the oaths held against his house and by how many
-        /// houses, owedTo the ones his house holds, and belowMinus30 the
-        /// captors the game itself lets execute a captive they hold
-        /// (PlayerCaptivityCampaignBehavior.OnPrisonerTaken, two in a hundred
-        /// below that standing). session is what has happened since the
-        /// campaign was loaded (RobberyTally).
+        /// houses, owedTo the ones his house holds. mayExecuteYou is the
+        /// captors at war with him the game itself would let execute him, and
+        /// mayExecuteYourPeople the houses that may execute his clan
+        /// (GameExecutions, v1.5.7's ExecutionCampaignBehavior);
+        /// belowRobberyFloor the houses standing under RobberyCost.Floor with
+        /// his, which robbery alone can no longer cause. session is what has
+        /// happened since the campaign was loaded (RobberyTally), floored and
+        /// spared being the robberies the floor cut and the standing it kept.
         /// </summary>
         internal static List<string> Feuds()
         {
@@ -1293,10 +1296,14 @@ namespace HeroesEvolve
             IFaction banner = player.MapFaction;
             List<int> hisStanding = new List<int>();
             int swornAgainstHim = 0, housesAgainstHim = 0, owedToHim = 0, housesOwingHim = 0;
+            int killHisPeople = 0, belowFloor = 0;
 
             foreach (Clan house in houses)
             {
-                hisStanding.Add(player.GetRelation(house.Leader));
+                int standing = player.GetRelation(house.Leader);
+                hisStanding.Add(standing);
+                if (GameExecutions.MayExecuteClanMember(standing)) killHisPeople++;
+                if (standing < RobberyCost.Floor) belowFloor++;
                 if (hisHouse == null) continue;
 
                 int count;
@@ -1332,7 +1339,8 @@ namespace HeroesEvolve
                 captors++;
                 hisOwn += captorOwn;
                 hisTotal += vengeance > chance ? vengeance : chance;
-                if (captor.GetRelation(player) < -30) executioners++;
+                if (GameExecutions.MayExecutePlayer(captor.GetRelation(player),
+                                                    captor.GetTraitLevel(DefaultTraits.Mercy))) executioners++;
             }
 
             int honourXp = 0;
@@ -1353,7 +1361,9 @@ namespace HeroesEvolve
                       + " | atWar captors=" + captors
                       + " own=" + Share(hisOwn, captors)
                       + " total=" + Share(hisTotal, captors)
-                      + " belowMinus30=" + executioners);
+                      + " mayExecuteYou=" + executioners
+                      + " | houses mayExecuteYourPeople=" + killHisPeople
+                      + " belowRobberyFloor=" + belowFloor);
 
             lines.Add("session " + RobberyTally.Describe());
 
@@ -1410,8 +1420,11 @@ namespace HeroesEvolve
                 text.Append("; ").Append(Share(own, 1)).Append(" is his own character");
                 if (chance > own) text.Append(", the rest your name");
             }
-            if (standing < -30) text.Append(". The game itself lets him execute a captive he holds at this standing");
             text.Append('.');
+            if (GameExecutions.MayExecutePlayer(standing, hero.GetTraitLevel(DefaultTraits.Mercy)))
+                text.Append("\nAt this standing the game lets him execute you if he holds you.");
+            if (GameExecutions.MayExecuteClanMember(standing))
+                text.Append("\nAt this standing the game lets his house execute your clan's people it holds.");
 
             if (mine > 0)
             {
@@ -1422,10 +1435,15 @@ namespace HeroesEvolve
                 bool hadItComing = PlunderRules.IsReprisal(hero.GetTraitLevel(DefaultTraits.Honor))
                                    && !hero.IsFriend(player);
 
-                text.Append("\nStripping him would cost you standing=")
-                    .Append(PlunderRules.AfterReprisal(RobberyCost.Standing, hadItComing))
+                int asked;
+                int price = RobberyReckoning.StandingPrice(player, hero, hadItComing, out asked);
+
+                text.Append("\nStripping him would cost you standing=").Append(price)
                     .Append(" with his house and honour=").Append(RobberyReckoning.NamePrice(hadItComing))
                     .Append(hadItComing ? " (half: he has no honour and is no friend of yours)" : "")
+                    .Append(price != asked
+                            ? " (" + asked + " cut to the floor of " + RobberyCost.Floor + ")"
+                            : "")
                     .Append(", and he would swear vengeance for it.");
             }
 

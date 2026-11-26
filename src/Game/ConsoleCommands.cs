@@ -94,7 +94,9 @@ namespace HeroesEvolve
                 return "hev: name a lord of another clan.";
             }
 
-            bool sworn = VengeanceOaths.Swear(Hero.MainHero, hero);
+            // Charged nothing, as a robbery of the player's house never is, so
+            // collecting it gives nothing back (RobberyReckoning.Settle).
+            bool sworn = VengeanceOaths.Swear(Hero.MainHero, hero, 0);
 
             ModLog.Info("TESTOATH robber=" + hero.Name + " oathSworn=" + sworn);
 

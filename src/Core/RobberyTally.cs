@@ -29,6 +29,18 @@ namespace HeroesEvolve.Core
         /// <summary>Robberies by leaderless bands, who are sworn against by nobody.</summary>
         public static int Bandits;
 
+        /// <summary>Robberies whose price in standing the floor cut (RobberyCost.Floor).</summary>
+        public static int Floored;
+
+        /// <summary>The standing those cuts left between the houses, in all.</summary>
+        public static int Spared;
+
+        /// <summary>Accounts settled by vengeance: oaths collected that gave standing back (RobberyCost.Settled).</summary>
+        public static int Settled;
+
+        /// <summary>The standing given back by them, in all.</summary>
+        public static int Restored;
+
         public static void Reset()
         {
             Offences = 0;
@@ -36,6 +48,26 @@ namespace HeroesEvolve.Core
             Vengeance = 0;
             Justice = 0;
             Bandits = 0;
+            Floored = 0;
+            Spared = 0;
+            Settled = 0;
+            Restored = 0;
+        }
+
+        /// <summary>An oath collected and the standing it gave back.</summary>
+        public static void Settle(int restored)
+        {
+            if (restored <= 0) return;
+            Settled++;
+            Restored += restored;
+        }
+
+        /// <summary>A price in standing: what the rules asked and what was charged.</summary>
+        public static void Charged(int asked, int charged)
+        {
+            if (charged == asked) return;
+            Floored++;
+            Spared += charged - asked;
         }
 
         public static void Offence()
@@ -69,7 +101,11 @@ namespace HeroesEvolve.Core
                    + " oaths=" + Oaths
                    + " vengeance=" + Vengeance
                    + " justice=" + Justice
-                   + " bandits=" + Bandits;
+                   + " bandits=" + Bandits
+                   + " floored=" + Floored
+                   + " spared=" + Spared
+                   + " settled=" + Settled
+                   + " restored=" + Restored;
         }
     }
 }

@@ -207,9 +207,9 @@ namespace HeroesEvolve
                     string id = mods[i].Id;
                     string name = mods[i].Name;
                     TextObject hint = new TextObject(
-                        "{=hev_mcm_gear_mod_hint}Ticked, your lords never buy or receive this mod's "
-                        + "{ITEMS} items. The mod itself is untouched: you and your"
-                        + " troops keep it. Folder name: {FOLDER}.");
+                        "{=hev_mcm_gear_mod_hint}Ticked, lords never buy or receive this mod's "
+                        + "{ITEMS} items. You and your troops can still use them."
+                        + " Folder name: {FOLDER}.");
                     hint.SetTextVariable("ITEMS", mods[i].Items);
                     hint.SetTextVariable("FOLDER", id);
                     string hintText = hint.ToString();
@@ -230,9 +230,9 @@ namespace HeroesEvolve
                         () => Settings.ExcludedItemsText(),
                         value => ExcludeItems(value)),
                     box => box.SetHintText(
-                        "{=hev_mcm_gear_items_hint}Item ids separated by commas: never bought, never given in a kit."
-                        + " For the odd piece another mod got wrong, when excluding the whole"
-                        + " mod above would be too much. Incendiaries are already refused."));
+                        "{=hev_mcm_gear_items_hint}Item ids separated by commas: lords never buy them or get them"
+                        + " in a kit. For a single bad piece, when excluding its whole mod above would"
+                        + " be too much. Fire weapons are already left out."));
             });
 
             builder.BuildAsGlobal().Register();
@@ -374,6 +374,7 @@ namespace HeroesEvolve
 
             Settings.EnableCaptureLoss = settings.EnableCaptureLoss;
             Settings.RobberyRate = settings.RobberyRate;
+            Settings.RobberyRelationLoss = settings.RobberyRelationLoss;
             Settings.CaravanGearShare = settings.CaravanGearShare;
 
             // Two that are not plain fields, and both would have gone stale.

@@ -221,11 +221,25 @@
        ignored instead of quietly meaning half of what it used to. -->
   <RobberyRate>1.0</RobberyRate>
 
+  <!-- The relation a robbery costs the robber's clan with the robbed man's
+       clan, from 0 to 30. Yours and an AI lord's alike, and half against a
+       prisoner without honour who is not the robber's friend.
+
+       Whatever this is set to, a robbery never takes two clans below -30: it
+       charges only the way down to -30 and nothing once they are there. From
+       Bannerlord v1.5.7 the game executes captives on relation alone, your
+       clan's people at -50 or worse and you yourself from -30 with the most
+       merciful captor, and at 12 a robbery a long war of them took whole
+       kingdoms past both. A robbed clan resents the robber; it does not want
+       him dead for it. -->
+  <RobberyRelationLoss>12</RobberyRelationLoss>
+
   <!-- You rob by asking. When EnableCaptureLoss is on and you are holding a
        captured lord, talking to him offers "Hand over your arms and armour."
-       Nothing rolls dice on your behalf: taking his gear is a thing you do,
-       and it costs you Honor and Mercy through the game's own hostile-action
-       penalty, standing with him and with his kin, and it earns you Roguery.
+       Nothing rolls dice on your behalf: taking his gear is a thing you do. It
+       costs your clan relation with his (RobberyRelationLoss), half a level of
+       Honor and a little Mercy, his clan swears vengeance on yours, and it
+       earns you Roguery.
 
        AI lords have no such conversation, so their roll IS their decision —
        made by their character, which is the whole point of the rules above. -->

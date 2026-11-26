@@ -59,9 +59,16 @@ namespace HeroesEvolve
         /// keeps it out of the feed; the player is told in a line of the
         /// mod's own when the oath concerns his house.
         ///
+        /// charged is the standing the robbery cost the two houses, as a
+        /// positive number, and the oath is dated so as to carry it
+        /// (RobberyCost.Stamp): when it is collected, exactly that comes back
+        /// (RobberyReckoning.Settle). Nought when the robbery cost nothing --
+        /// the floor made it free, or it was the player's house that was
+        /// robbed.
+        ///
         /// False when nothing was sworn, for the log line of the robbery.
         /// </summary>
-        public static bool Swear(Hero victim, Hero robber)
+        public static bool Swear(Hero victim, Hero robber, int charged)
         {
             if (victim == null || robber == null || victim == robber) return false;
             if (victim.Clan == null || robber.Clan == null || victim.Clan == robber.Clan) return false;
@@ -70,7 +77,8 @@ namespace HeroesEvolve
             CharacterInsultedLogEntry oath = new CharacterInsultedLogEntry(
                 victim, robber, Subject(victim), ActionNotes.VengeanceQuarrel);
 
-            LogEntry.AddLogEntry(oath);
+            LogEntry.AddLogEntry(oath, CampaignTime.Milliseconds(
+                RobberyCost.Stamp(CampaignTime.Now.ToMilliseconds, charged)));
             RobberyTally.Oath();
 
             Tell(oath, victim, robber);
@@ -120,6 +128,10 @@ namespace HeroesEvolve
             Hero swearer = oath.Insultee;
             Hero against = oath.Insulter;
 
+            // And what the robbery cost, which re-dating is about to erase.
+            int charged;
+            if (!RobberyCost.ReadStamp(oath.GameTime.ToMilliseconds, out charged)) charged = -1;
+
             LogEntry.AddLogEntry(oath, CampaignTime.Zero);
             Campaign.Current.LogEntryHistory.DeleteOutdatedLogs();
 
@@ -128,6 +140,11 @@ namespace HeroesEvolve
             {
                 if (logs[i] == oath) return false;
             }
+
+            // Answered, so the two houses are quits: the standing the robbery
+            // cost comes back. Only once the oath is truly gone, so a debt that
+            // somehow stayed on the record is never settled twice.
+            RobberyReckoning.Settle(captor, prisoner, swearer, against, charged);
 
             HeroesEvolveEvents.RaiseOathCollected(swearer, against, captor, prisoner);
             return true;

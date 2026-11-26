@@ -93,27 +93,27 @@ namespace HeroesEvolve
         // option as one line and the hint only on hover; what each one does and
         // costs is in the window the button below opens.
         [SettingPropertyDropdown("{=hev_mcm_growth_mode}Skill growth", RequireRestart = false, Order = 0,
-            HintText = "{=hev_mcm_growth_mode_hint}Heroes Evolve's turns off the game's daily experience. Takes effect when a campaign is loaded.")]
+            HintText = "{=hev_mcm_growth_mode_hint}How heroes' skills grow over the years. Heroes Evolve's replaces the game's own daily experience. A change applies the next time you load a save.")]
         [SettingPropertyGroup("{=hev_mcm_group_skills}Skills", GroupOrder = 8)]
         public Dropdown<string> SkillGrowthMode { get; set; } =
             new Dropdown<string>(new string[]
             {
-                "{=hev_mcm_growth_mode_he}Heroes Evolve's: age and talent",
-                "{=hev_mcm_growth_mode_game}The game's: focus points"
+                "{=hev_mcm_growth_mode_he}Heroes Evolve: by age and hidden talent",
+                "{=hev_mcm_growth_mode_game}Vanilla: by focus points"
             }, 0);
 
-        [SettingPropertyButton("{=hev_mcm_growth_compare}How the two compare",
+        [SettingPropertyButton("{=hev_mcm_growth_compare}Compare the two systems",
             Content = "{=hev_mcm_growth_compare_run}Read",
             RequireRestart = false,
             Order = 1,
-            HintText = "{=hev_mcm_growth_compare_hint}Opens a window with what each growth does and what it costs.")]
+            HintText = "{=hev_mcm_growth_compare_hint}Opens a window explaining what each system does and what to expect from it.")]
         [SettingPropertyGroup("{=hev_mcm_group_skills}Skills", GroupOrder = 8)]
         public Action CompareGrowth { get; set; } = ShowGrowthComparison;
 
         // Named for what a player sees, not for the mechanism: "start lords on
         // their curve" meant nothing to anyone who had not read the code.
         [SettingPropertyBool("{=hev_mcm_start_age}Starting skills match each lord's age", RequireRestart = false, Order = 2,
-            HintText = "{=hev_mcm_start_age_hint}New campaigns only, with Heroes Evolve's growth. Lords the game writes as finished veterans start with the skills of their age, so a 20-year-old does not fight like a 50-year-old. Saves already under way are left alone.")]
+            HintText = "{=hev_mcm_start_age_hint}New campaigns only, with Heroes Evolve's growth. Lords the game creates as veterans start with the skills of their age instead, so a 20-year-old does not fight like a 50-year-old.")]
         [SettingPropertyGroup("{=hev_mcm_group_skills}Skills", GroupOrder = 8)]
         public bool StartLordsOnCurve { get; set; } = true;
 
@@ -134,7 +134,7 @@ namespace HeroesEvolve
                         + "Every hero has a hidden talent for combat, management and seafaring. A new campaign sets each lord where their age and talent put them, so young lords start young, and from there they gain a few points a year toward a ceiling that rises with age. Gifted heroes stand out.{newline}"
                         + "- Turns off the game's own daily experience.{newline}"
                         + "- Changing it takes effect when a campaign is loaded.{newline}{newline}"
-                        + "THE GAME'S{newline}"
+                        + "VANILLA{newline}"
                         + "Bannerlord's own system since v1.5.7. Every lord, companion and wanderer gains experience each day in the skills they have focus points in. There is no age curve and no talent: the game's character sheets stand as written, so some young lords start as veterans, and skills keep rising for life.{newline}{newline}"
                         + "Either way, a skill a hero has gained is never taken away during play.").ToString(),
                     true, false,
@@ -149,78 +149,78 @@ namespace HeroesEvolve
 
         // ---- Starting kits --------------------------------------------------
 
-        [SettingPropertyBool("{=hev_mcm_repair}Give a starting kit to lords who have none", RequireRestart = false, Order = 0,
-            HintText = "{=hev_mcm_repair_hint}Dresses a lord who has nothing: born in civilian clothes, or stripped by a captor. A plain kit for his culture and skills. The rest he buys.")]
+        [SettingPropertyBool("{=hev_mcm_repair}Give a basic kit to lords with no gear", RequireRestart = false, Order = 0,
+            HintText = "{=hev_mcm_repair_hint}Fixes a TaleWorlds bug: some lords come of age in civilian clothes or with one weapon. They get a basic kit for their culture and skills, and so do lords freed after a robbery. Anything better, they buy.")]
         [SettingPropertyGroup("{=hev_mcm_group_kits}Starting kits", GroupOrder = 7)]
         public bool EnableRepair { get; set; } = true;
 
-        [SettingPropertyInteger("{=hev_mcm_archer}Archer threshold", 0, 300, "0", RequireRestart = false, Order = 1,
-            HintText = "{=hev_mcm_archer_hint}How far a ranged skill must lead his melee skills before his kit is a bow or a crossbow. Lower makes more archers.")]
+        [SettingPropertyInteger("{=hev_mcm_archer}Ranged skill lead for a bow kit", 0, 300, "0", RequireRestart = false, Order = 1,
+            HintText = "{=hev_mcm_archer_hint}A basic kit is a bow or crossbow only if the lord's ranged skill beats their melee skills by this much. Lower means more archers. Default 30.")]
         [SettingPropertyGroup("{=hev_mcm_group_kits}Starting kits", GroupOrder = 7)]
         public int DominanceMargin { get; set; } = 30;
 
         // ---- Shopping ---------------------------------------------------------
 
         [SettingPropertyBool("{=hev_mcm_purchases}Lords buy their own gear", RequireRestart = false, Order = 0,
-            HintText = "{=hev_mcm_purchases_hint}In a town, a lord buys a better version of what he already carries. Never changes what kind of fighter he is, never fills an empty slot.")]
+            HintText = "{=hev_mcm_purchases_hint}Lords visiting a town buy better versions of what they already use, with their clan's money. They never change how they fight and never fill an empty slot.")]
         [SettingPropertyGroup("{=hev_mcm_group_shopping}Shopping", GroupOrder = 6)]
         public bool EnablePurchases { get; set; } = true;
 
-        [SettingPropertyFloatingInteger("{=hev_mcm_share}Share of the purse per shopping trip", 0f, 1f, "0.00",
+        [SettingPropertyFloatingInteger("{=hev_mcm_share}Share of their gold spent per town visit", 0f, 1f, "0.00",
             RequireRestart = false, Order = 2,
-            HintText = "{=hev_mcm_share_hint}What a lord may spend in one trip, split between the slots that town can improve. Lower means poorer lords and slower recovery after a robbery.")]
+            HintText = "{=hev_mcm_share_hint}How much of their gold a lord may spend in one town. Higher: better gear sooner. Lower: poorer lords, slower to re-equip after a robbery. Default 0.30.")]
         [SettingPropertyGroup("{=hev_mcm_group_shopping}Shopping", GroupOrder = 6)]
         public float SpendingShare { get; set; } = 0.30f;
 
-        [SettingPropertyFloatingInteger("{=hev_mcm_reserve}Gold held back for troops", 0f, 10f, "0.00",
+        [SettingPropertyFloatingInteger("{=hev_mcm_reserve}Gold kept back for troop wages", 0f, 10f, "0.00",
             RequireRestart = false, Order = 3,
-            HintText = "{=hev_mcm_reserve_hint}Reserve kept back so buying gear can never stop a clan paying its men. Zero removes the safety net.")]
+            HintText = "{=hev_mcm_reserve_hint}Clans never spend this gold on gear, so they can always pay their troops. 1.00 is the game's own safety margin; 0 removes it.")]
         [SettingPropertyGroup("{=hev_mcm_group_shopping}Shopping", GroupOrder = 6)]
         public float ReserveMultiplier { get; set; } = 1.0f;
 
         // Listed in CultureChoice's own order, so the selected index is the value.
         [SettingPropertyDropdown("{=hev_mcm_culture}Culture favoured when buying", RequireRestart = false, Order = 4,
-            HintText = "{=hev_mcm_culture_hint}Whose colours a lord prefers at market: his clan's, his own, or none. A piece in those colours counts a quarter of itself better. Repair still dresses him as his own people.")]
+            HintText = "{=hev_mcm_culture_hint}Gear of this culture counts 25% better to a lord, so they mostly dress in its style but still take a clearly better foreign piece. Basic kits always follow their own culture.")]
         [SettingPropertyGroup("{=hev_mcm_group_shopping}Shopping", GroupOrder = 6)]
         public Dropdown<string> ShoppingCulture { get; set; } =
             new Dropdown<string>(new string[]
             {
-                "{=hev_mcm_culture_clan}His clan's culture",
-                "{=hev_mcm_culture_own}His own culture",
+                "{=hev_mcm_culture_clan}The clan's culture",
+                "{=hev_mcm_culture_own}The lord's own culture",
                 "{=hev_mcm_culture_none}No preference"
             }, 1);
 
-        [SettingPropertyBool("{=hev_mcm_own_armour}Armour of his own culture only", RequireRestart = false, Order = 5,
-            HintText = "{=hev_mcm_own_armour_hint}A wall instead of a preference: no foreign armour or horse harness is ever bought, nor worn out of loot. Pieces belonging to no culture still pass. Every culture can dress every slot, but five of the seven have a single pair of boots, so expect his boots to be decided for him.")]
+        [SettingPropertyBool("{=hev_mcm_own_armour}Only armour of the favoured culture", RequireRestart = false, Order = 5,
+            HintText = "{=hev_mcm_own_armour_hint}Lords never buy or wear foreign armour or horse harness. Gear of no culture is still allowed. Most cultures have a single pair of boots, so expect lords' boots to match.")]
         [SettingPropertyGroup("{=hev_mcm_group_shopping}Shopping", GroupOrder = 6)]
         public bool OwnCultureArmorOnly { get; set; } = false;
 
-        [SettingPropertyBool("{=hev_mcm_own_weapons}Weapons of his own culture only", RequireRestart = false, Order = 6,
-            HintText = "{=hev_mcm_own_weapons_hint}The same wall for weapons, in a market or over a beaten enemy kit. Weapons belonging to no culture still pass, which is what arms a Nord archer. Only Empire and Vlandia make crossbows, so a crossbowman of another culture will not upgrade.")]
+        [SettingPropertyBool("{=hev_mcm_own_weapons}Only weapons of the favoured culture", RequireRestart = false, Order = 6,
+            HintText = "{=hev_mcm_own_weapons_hint}Lords never buy or take foreign weapons; weapons of no culture are still allowed. Only the Empire and Vlandia make crossbows, so other cultures' crossbowmen stop upgrading.")]
         [SettingPropertyGroup("{=hev_mcm_group_shopping}Shopping", GroupOrder = 6)]
         public bool OwnCultureWeaponsOnly { get; set; } = false;
 
         // ---- Gear limits: what a lord may wear, from a kit or a market --------------
 
-        [SettingPropertyInteger("{=hev_mcm_skill_per_tier}Skill per tier of gear", 1, 400, "0", RequireRestart = false, Order = 0,
-            HintText = "{=hev_mcm_skill_per_tier_hint}Combat skill that buys one tier. LOWER MEANS BETTER EQUIPPED LORDS, and this is the first setting to reach for.")]
+        [SettingPropertyInteger("{=hev_mcm_skill_per_tier}Combat skill needed per gear tier", 1, 400, "0", RequireRestart = false, Order = 0,
+            HintText = "{=hev_mcm_skill_per_tier_hint}A lord may wear one more tier of gear for every this many points of combat skill. Lower means better-equipped lords. The first setting to change if lords look too poor or too rich.")]
         [SettingPropertyGroup("{=hev_mcm_group_limits}Gear limits", GroupOrder = 5)]
         public int SkillPerTier { get; set; } = 28;
 
-        [SettingPropertyFloatingInteger("{=hev_mcm_skill_weight}Weight of personal skill", 0f, 10f, "0.00",
+        [SettingPropertyFloatingInteger("{=hev_mcm_skill_weight}How much fighting skill counts", 0f, 10f, "0.00",
             RequireRestart = false, Order = 1,
-            HintText = "{=hev_mcm_skill_weight_hint}How far a lord's own fighting skill decides what he is allowed to wear.")]
+            HintText = "{=hev_mcm_skill_weight_hint}How much a lord's own combat skill decides the best gear they may wear. 1.00 is normal; 0 ignores skill.")]
         [SettingPropertyGroup("{=hev_mcm_group_limits}Gear limits", GroupOrder = 5)]
         public float SkillWeight { get; set; } = 1.0f;
 
-        [SettingPropertyFloatingInteger("{=hev_mcm_clan_weight}Weight of clan standing", 0f, 10f, "0.00",
+        [SettingPropertyFloatingInteger("{=hev_mcm_clan_weight}How much clan rank counts", 0f, 10f, "0.00",
             RequireRestart = false, Order = 2,
-            HintText = "{=hev_mcm_clan_weight_hint}Zero by default: two campaigns found clan tier does not predict what a lord wears. Raise it to have great houses dress their lords well regardless of merit.")]
+            HintText = "{=hev_mcm_clan_weight_hint}0 by default: a clan's rank does not decide its lords' gear. Raise it to let great clans dress their lords well whatever their skill.")]
         [SettingPropertyGroup("{=hev_mcm_group_limits}Gear limits", GroupOrder = 5)]
         public float ClanWeight { get; set; } = 0.0f;
 
-        [SettingPropertyInteger("{=hev_mcm_min_tier}Lowest ceiling", 1, 6, "0", RequireRestart = false, Order = 3,
-            HintText = "{=hev_mcm_min_tier_hint}Nobody is capped below this, however unskilled.")]
+        [SettingPropertyInteger("{=hev_mcm_min_tier}Lowest gear tier for anyone", 1, 6, "0", RequireRestart = false, Order = 3,
+            HintText = "{=hev_mcm_min_tier_hint}Every lord may wear gear of at least this tier, however unskilled.")]
         [SettingPropertyGroup("{=hev_mcm_group_limits}Gear limits", GroupOrder = 5)]
         public int MinimumTier { get; set; } = 1;
 
@@ -229,34 +229,40 @@ namespace HeroesEvolve
 
         [SettingPropertyFloatingInteger("{=hev_mcm_commission}Caravan leader's commission", 0f, 1f, "0.00",
             RequireRestart = false, Order = 0,
-            HintText = "{=hev_mcm_commission_hint}What a caravan's leader keeps of its profit to buy his own gear. Higher arms him better and pays you less. Nothing is taken while he has nothing to improve.")]
+            HintText = "{=hev_mcm_commission_hint}The share of a caravan's profit its leader keeps to buy their own armour. Higher: better-armed leaders, less profit for you. Nothing is taken once they have nothing to improve.")]
         [SettingPropertyGroup("{=hev_mcm_group_caravans}Caravans", GroupOrder = 4)]
         public float CaravanGearShare { get; set; } = 0.20f;
 
         // ---- Robbery ---------------------------------------------------------------
 
         [SettingPropertyBool("{=hev_mcm_robbery}Lords rob their prisoners", RequireRestart = false, Order = 0,
-            HintText = "{=hev_mcm_robbery_hint}A captor may strip a captured lord, according to his character. Gear is moved and never destroyed, so it can be won back. You rob by asking, in conversation.")]
+            HintText = "{=hev_mcm_robbery_hint}Turns robbery on or off. Captors may take a prisoner's weapons and armour, depending on their character; the gear can be won back. You rob by talking to your prisoners.")]
         [SettingPropertyGroup("{=hev_mcm_group_robbery}Robbery", GroupOrder = 3)]
         public bool EnableCaptureLoss { get; set; } = true;
 
         [SettingPropertyFloatingInteger("{=hev_mcm_robbery_rate}How often lords rob", 0f, 2f, "0.00",
             RequireRestart = false, Order = 1,
-            HintText = "{=hev_mcm_robbery_rate_hint}1.00 is a normal campaign. It multiplies every captor's chance, so 2.00 doubles them all and 0.00 stops AI lords robbing without switching the system off (you can still rob in conversation). At 2.00 robbery becomes the biggest influence on what lords wear.")]
+            HintText = "{=hev_mcm_robbery_rate_hint}1.00 is the normal rate. 2.00 doubles every captor's chance; 0 stops AI lords robbing, though you still can by talking to prisoners.")]
         [SettingPropertyGroup("{=hev_mcm_group_robbery}Robbery", GroupOrder = 3)]
         public float RobberyRate { get; set; } = 1.0f;
 
+        [SettingPropertyInteger("{=hev_mcm_robbery_relation}Relation lost per robbery", 0, 30, "0",
+            RequireRestart = false, Order = 2,
+            HintText = "{=hev_mcm_robbery_relation_hint}Relation the robber's clan loses with the robbed clan, for you and AI lords alike; half against a dishonourable prisoner. Never below -30, so robbery alone gets nobody executed.")]
+        [SettingPropertyGroup("{=hev_mcm_group_robbery}Robbery", GroupOrder = 3)]
+        public int RobberyRelationLoss { get; set; } = 12;
+
         // ---- Your own clan ----------------------------------------------------------
 
-        [SettingPropertyBool("{=hev_mcm_own_clan}Include my own clan", RequireRestart = false, Order = 0,
-            HintText = "{=hev_mcm_own_clan_hint}Your family and the companions leading your parties and caravans. Turn off if you outfit them by hand. Heroes inside your own party are never touched either way.")]
+        [SettingPropertyBool("{=hev_mcm_own_clan}Also equip my clan's heroes", RequireRestart = false, Order = 0,
+            HintText = "{=hev_mcm_own_clan_hint}Your family and the companions leading your parties and caravans get basic kits and buy gear like other lords. Turn off to equip them yourself. Heroes in your own party are never touched.")]
         [SettingPropertyGroup("{=hev_mcm_group_clan}Your own clan", GroupOrder = 2)]
         public bool ManageOwnClan { get; set; } = true;
 
         // ---- Diagnostics --------------------------------------------------------
 
-        [SettingPropertyBool("{=hev_mcm_log}Write hev.log", RequireRestart = false, Order = 0,
-            HintText = "{=hev_mcm_log_hint}Logs what the mod does, in the Bannerlord logs folder. The census below needs it on.")]
+        [SettingPropertyBool("{=hev_mcm_log}Keep a log (hev.log)", RequireRestart = false, Order = 0,
+            HintText = "{=hev_mcm_log_hint}Writes what the mod does to hev.log, in Bannerlord's logs folder. Useful for bug reports; the report below needs it on.")]
         [SettingPropertyGroup("{=hev_mcm_group_diagnostics}Diagnostics", GroupOrder = 1)]
         public bool EnableLogging { get; set; } = true;
 
@@ -273,11 +279,11 @@ namespace HeroesEvolve
         /// a steep price for a log file. This button costs nothing and leaves
         /// cheat mode off.
         /// </summary>
-        [SettingPropertyButton("{=hev_mcm_census}Write a census to hev.log",
+        [SettingPropertyButton("{=hev_mcm_census}Write a report on every lord",
             Content = "{=hev_mcm_census_run}Run",
             RequireRestart = false,
             Order = 1,
-            HintText = "{=hev_mcm_census_hint}Surveys every lord -- tiers, gear, skills, traits -- into hev.log. Reads only and changes nothing. About half a second. Needs logging on.")]
+            HintText = "{=hev_mcm_census_hint}Writes every lord's gear, skills and traits to hev.log, for bug reports. Changes nothing in your game. Needs the log on.")]
         [SettingPropertyGroup("{=hev_mcm_group_diagnostics}Diagnostics", GroupOrder = 1)]
         public Action RunCensus { get; set; } = Census;
 
