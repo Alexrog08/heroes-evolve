@@ -1,8 +1,8 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Module>
   <Name value="Heroes Evolve"/>
   <Id value="HeroesEvolve"/>
-  <Version value="v1.7.0"/>
+  <Version value="v1.7.1"/>
   <SingleplayerModule value="true"/>
   <MultiplayerModule value="false"/>
   <DependedModules>
